@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- META PENTING UNTUK WEBVIEW -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Gambar Puzzle · Ocean Depth</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* RESET TOTAL */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            background: #0A1F44; /* deep sea */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* WRAPPER UTAMA - PENTING: menggunakan vh dan persen */
+        .puzzle-wrapper {
+            width: 100%;
+            max-width: 500px; /* lebih kecil untuk HP */
+            background: #1A2E5C;
+            border-radius: 28px;
+            padding: 16px 12px;
+            margin: 8px;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.8);
+            border: 1px solid #2D4480;
+        }
+
+        /* HEADER - lebih ringkas */
+        .header {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .title-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .title-section h1 {
+            font-size: 1.6rem;
+            background: linear-gradient(135deg, #8AC6D0, #48CAE4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .title-section span {
+            color: #8AC6D0;
+            background: #0A2A5A;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            border: 1px solid #48CAE4;
+        }
+
+        /* CONTROLS - grid untuk responsive */
+        .controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: #0A2A5A;
+            padding: 12px;
+            border-radius: 24px;
+            border: 1px solid #48CAE4;
+        }
+
+        .select-group {
+            flex: 1 1 100%;
+            display: flex;
+            gap: 8px;
+        }
+
+        .select-group select {
+            flex: 1;
+            background: #1A5F7A;
+            color: white;
+            border: 2px solid #48CAE4;
+            border-radius: 40px;
+            padding: 12px 16px;
+            font-size: 0.9rem;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 18px;
+            padding-right: 40px;
+        }
+
+        .difficulty-group {
+            display: flex;
+            gap: 6px;
+            flex: 1;
+        }
+
+        .difficulty-btn {
+            flex: 1;
+            background: #1A4A7A;
+            color: #8AC6D0;
+            border: 1px solid #48CAE4;
+            padding: 10px 0;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .difficulty-btn.active {
+            background: #FF9F1C;
+            color: #0A1F44;
+            border-color: #FF9F1C;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .action-btn {
+            flex: 1;
+            height: 48px;
+            border-radius: 30px;
+            border: none;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            background: #1A5F7A;
+            color: white;
+            border: 2px solid;
+        }
+
+        .action-btn.shuffle {
+            background: #1A5F7A;
+            border-color: #FF9F1C;
+            color: #FF9F1C;
+        }
+
+        .action-btn.reset {
+            background: #1A4A7A;
+            border-color: #48CAE4;
+            color: #8AC6D0;
+        }
+
+        /* PREVIEW */
+        .preview-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #0A2A5A;
+            padding: 10px 15px;
+            border-radius: 30px;
+            border: 1px solid #48CAE4;
+            margin: 12px 0;
+        }
+
+        .preview-label {
+            color: #8AC6D0;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .preview-label i {
+            color: #FF9F1C;
+            margin-right: 4px;
+        }
+
+        .preview-grid {
+            display: flex;
+            gap: 2px;
+            background: #1A5F7A;
+            padding: 4px;
+            border-radius: 12px;
+            border: 2px solid #48CAE4;
+            flex-wrap: wrap;
+        }
+
+        .preview-tile {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            background-size: cover;
+        }
+
+        /* STATUS */
+        .status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #0A2A5A;
+            padding: 12px 18px;
+            border-radius: 30px;
+            border: 1px solid #48CAE4;
+            margin: 12px 0;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .stat-label {
+            color: #8AC6D0;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            color: #FF9F1C;
+            font-size: 1.3rem;
+            font-weight: 600;
+            line-height: 1;
+        }
+
+        .victory-badge {
+            color: #48CAE4;
+            font-size: 1rem;
+            font-weight: 500;
+            animation: glow 1.5s infinite;
+        }
+
+        @keyframes glow {
+            0% { opacity: 0.7; text-shadow: 0 0 5px #48CAE4; }
+            50% { opacity: 1; text-shadow: 0 0 15px #48CAE4; }
+            100% { opacity: 0.7; text-shadow: 0 0 5px #48CAE4; }
+        }
+
+        /* GRID PUZZLE - inti dari game */
+        .puzzle-container {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0;
+        }
+
+        .puzzle-grid {
+            display: grid;
+            gap: 3px;
+            background: #0A2A5A;
+            padding: 6px;
+            border-radius: 20px;
+            border: 3px solid #2D5F8C;
+            width: 100%;
+            max-width: 380px; /* maksimal lebar grid */
+            aspect-ratio: 1/1;
+        }
+
+        .puzzle-grid[data-size="3"] {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        .puzzle-grid[data-size="4"] {
+            grid-template-columns: repeat(4, 1fr);
+        }
+        .puzzle-grid[data-size="5"] {
+            grid-template-columns: repeat(5, 1fr);
+        }
+
+        .puzzle-tile {
+            aspect-ratio: 1/1;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.1s;
+            border: 2px solid #48CAE4;
+            box-shadow: 0 3px 0 #0A2A5A;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .puzzle-tile:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #0A2A5A;
+        }
+
+        .puzzle-tile.empty {
+            border: 2px dashed #48CAE4;
+            background: #0A2A5A !important;
+            opacity: 0.7;
+            box-shadow: none;
+            cursor: default;
+            transform: none;
+        }
+
+        /* INSTRUKSI */
+        .instructions {
+            color: #8AC6D0;
+            font-size: 0.8rem;
+            text-align: center;
+            padding: 15px 5px 5px;
+            border-top: 1px solid #2D5F8C;
+            margin-top: 10px;
+        }
+
+        .instructions i {
+            color: #FF9F1C;
+            margin: 0 4px;
+        }
+
+        /* FOOTER */
+        .footer {
+            text-align: center;
+            color: #48CAE4;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            margin-top: 10px;
+        }
+
+        /* Landscape mode */
+        @media (orientation: landscape) and (max-height: 600px) {
+            .puzzle-wrapper {
+                max-width: 90%;
+                padding: 10px;
+            }
+            .puzzle-grid {
+                max-width: 50vh;
+            }
+            .controls-row {
+                padding: 8px;
+            }
+        }
+
+        /* HP sangat kecil */
+        @media (max-width: 360px) {
+            .stat-value {
+                font-size: 1rem;
+            }
+            .preview-tile {
+                width: 18px;
+                height: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="puzzle-wrapper">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="title-section">
+                <h1>🧩 kedalaman</h1>
+                <span>gambar puzzle</span>
+            </div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="controls-row">
+            <div class="select-group">
+                <select id="puzzleSelect">
+                    <option value="fish">🐠 Ikan Laut</option>
+                    <option value="coral">🪸 Terumbu Karang</option>
+                    <option value="dolphin">🐬 Lumba-lumba</option>
+                    <option value="whale">🐳 Paus</option>
+                </select>
+            </div>
+            
+            <div class="difficulty-group">
+                <button class="difficulty-btn active" data-size="3">3x3</button>
+                <button class="difficulty-btn" data-size="4">4x4</button>
+                <button class="difficulty-btn" data-size="5">5x5</button>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="action-btn shuffle" id="shuffleBtn">
+                    <i class="fas fa-random"></i> Acak
+                </button>
+                <button class="action-btn reset" id="resetBtn">
+                    <i class="fas fa-undo-alt"></i> Ulang
+                </button>
+            </div>
+        </div>
+
+        <!-- PREVIEW GAMBAR UTUH -->
+        <div class="preview-section">
+            <span class="preview-label"><i class="fas fa-eye"></i> Preview:</span>
+            <div class="preview-grid" id="previewGrid"></div>
+        </div>
+
+        <!-- STATUS -->
+        <div class="status-bar">
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-label">langkah</span>
+                    <span class="stat-value" id="moveCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">ukuran</span>
+                    <span class="stat-value" id="puzzleSize">3x3</span>
+                </div>
+            </div>
+            <div class="victory-badge" id="victoryMessage" style="display: none;">
+                <i class="fas fa-trophy"></i> SELESAI!
+            </div>
+        </div>
+
+        <!-- GRID PUZZLE UTAMA -->
+        <div class="puzzle-container">
+            <div class="puzzle-grid" id="puzzleGrid" data-size="3"></div>
+        </div>
+
+        <!-- INSTRUKSI -->
+        <div class="instructions">
+            <i class="fas fa-arrow-up"></i> <i class="fas fa-arrow-down"></i> 
+            <i class="fas fa-arrow-left"></i> <i class="fas fa-arrow-right"></i>
+            Tekan tile yang bersebelahan dengan kotak kosong
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            <span>🌊 samudra puzzle 🌊</span>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // GAMBAR (menggunakan gradient yang merepresentasikan tema laut)
+            const IMAGES = {
+                fish: {
+                    name: 'Ikan Laut',
+                    getStyle: (row, col, total) => {
+                        // gradien biru ke hijau dengan variasi
+                        const hue = 200 + (row * 8) + (col * 4);
+                        return `linear-gradient(145deg, hsl(${hue}, 85%, 65%), hsl(${hue + 15}, 85%, 45%))`;
+                    }
+                },
+                coral: {
+                    name: 'Terumbu Karang',
+                    getStyle: (row, col, total) => {
+                        // gradien oranye ke merah
+                        const hue = 20 + (row * 10) + (col * 5);
+                        return `radial-gradient(circle at 30% 40%, hsl(${hue}, 90%, 70%), hsl(${hue + 20}, 90%, 45%))`;
+                    }
+                },
+                dolphin: {
+                    name: 'Lumba-lumba',
+                    getStyle: (row, col, total) => {
+                        // gradien abu-abu biru
+                        const gray = 60 + (row * 5) + (col * 3);
+                        return `repeating-linear-gradient(45deg, hsl(200, 70%, ${gray}%), hsl(190, 70%, ${gray-15}%) 8px)`;
+                    }
+                },
+                whale: {
+                    name: 'Paus',
+                    getStyle: (row, col, total) => {
+                        // gradien biru gelap
+                        const blue = 210 + (row * 6) + (col * 3);
+                        return `linear-gradient(125deg, hsl(${blue}, 85%, 55%), hsl(${blue-10}, 85%, 35%))`;
+                    }
+                }
+            };
+
+            // STATE
+            let currentImage = 'fish';
+            let gridSize = 3;
+            let tiles = [];
+            let emptyIndex;
+            let moves = 0;
+            let gameWon = false;
+
+            // DOM Elements
+            const puzzleGrid = document.getElementById('puzzleGrid');
+            const previewGrid = document.getElementById('previewGrid');
+            const puzzleSelect = document.getElementById('puzzleSelect');
+            const difficultyBtns = document.querySelectorAll('.difficulty-btn');
+            const shuffleBtn = document.getElementById('shuffleBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const moveCountSpan = document.getElementById('moveCount');
+            const puzzleSizeSpan = document.getElementById('puzzleSize');
+            const victoryMessage = document.getElementById('victoryMessage');
+
+            // Initialize tiles in correct order
+            function initTiles() {
+                const total = gridSize * gridSize;
+                tiles = [];
+                for (let i = 0; i < total; i++) {
+                    const row = Math.floor(i / gridSize);
+                    const col = i % gridSize;
+                    if (i === total - 1) {
+                        tiles.push({ row, col, isEmpty: true });
+                    } else {
+                        tiles.push({ row, col, isEmpty: false });
+                    }
+                }
+                emptyIndex = total - 1;
+                moves = 0;
+                gameWon = false;
+            }
+
+            // Render preview
+            function renderPreview() {
+                let html = '';
+                for (let i = 0; i < gridSize * gridSize; i++) {
+                    const row = Math.floor(i / gridSize);
+                    const col = i % gridSize;
+                    const style = IMAGES[currentImage].getStyle(row, col, gridSize);
+                    html += `<div class="preview-tile" style="background: ${style};"></div>`;
+                }
+                previewGrid.innerHTML = html;
+            }
+
+            // Render main grid
+            function renderGrid() {
+                let html = '';
+                for (let i = 0; i < tiles.length; i++) {
+                    const tile = tiles[i];
+                    if (tile.isEmpty) {
+                        html += `<div class="puzzle-tile empty" data-index="${i}"></div>`;
+                    } else {
+                        const style = IMAGES[currentImage].getStyle(tile.row, tile.col, gridSize);
+                        html += `<div class="puzzle-tile" data-index="${i}" style="background: ${style};"></div>`;
+                    }
+                }
+                puzzleGrid.innerHTML = html;
+                
+                // Update stats
+                moveCountSpan.textContent = moves;
+                puzzleSizeSpan.textContent = gridSize + 'x' + gridSize;
+                
+                // Check victory
+                checkVictory();
+                attachEvents();
+            }
+
+            // Check if puzzle is solved
+            function checkVictory() {
+                for (let i = 0; i < tiles.length; i++) {
+                    const tile = tiles[i];
+                    if (!tile.isEmpty) {
+                        const correctRow = Math.floor(i / gridSize);
+                        const correctCol = i % gridSize;
+                        if (tile.row !== correctRow || tile.col !== correctCol) {
+                            victoryMessage.style.display = 'none';
+                            return;
+                        }
+                    } else {
+                        if (i !== tiles.length - 1) {
+                            victoryMessage.style.display = 'none';
+                            return;
+                        }
+                    }
+                }
+                gameWon = true;
+                victoryMessage.style.display = 'block';
+            }
+
+            // Check if tile can move
+            function canMove(index) {
+                if (gameWon) return false;
+                
+                const emptyRow = Math.floor(emptyIndex / gridSize);
+                const emptyCol = emptyIndex % gridSize;
+                const tileRow = Math.floor(index / gridSize);
+                const tileCol = index % gridSize;
+                
+                const rowDiff = Math.abs(tileRow - emptyRow);
+                const colDiff = Math.abs(tileCol - emptyCol);
+                
+                return (rowDiff === 1 && colDiff === 0) || (rowDiff === 0 && colDiff === 1);
+            }
+
+            // Move tile
+            function moveTile(index) {
+                if (!canMove(index)) return;
+                
+                // Swap tiles
+                [tiles[emptyIndex], tiles[index]] = [tiles[index], tiles[emptyIndex]];
+                emptyIndex = index;
+                moves++;
+                
+                renderGrid();
+            }
+
+            // Shuffle puzzle
+            function shufflePuzzle() {
+                const total = gridSize * gridSize;
+                // Lakukan 150 gerakan acak
+                for (let step = 0; step < 150; step++) {
+                    const emptyRow = Math.floor(emptyIndex / gridSize);
+                    const emptyCol = emptyIndex % gridSize;
+                    
+                    const neighbors = [];
+                    if (emptyRow > 0) neighbors.push(emptyIndex - gridSize);
+                    if (emptyRow < gridSize - 1) neighbors.push(emptyIndex + gridSize);
+                    if (emptyCol > 0) neighbors.push(emptyIndex - 1);
+                    if (emptyCol < gridSize - 1) neighbors.push(emptyIndex + 1);
+                    
+                    if (neighbors.length > 0) {
+                        const randomNeighbor = neighbors[Math.floor(Math.random() * neighbors.length)];
+                        [tiles[emptyIndex], tiles[randomNeighbor]] = [tiles[randomNeighbor], tiles[emptyIndex]];
+                        emptyIndex = randomNeighbor;
+                    }
+                }
+                moves = 0;
+                gameWon = false;
+                renderGrid();
+            }
+
+            // Reset to solved state
+            function resetPuzzle() {
+                initTiles();
+                renderGrid();
+            }
+
+            // Change image
+            function changeImage(image) {
+                currentImage = image;
+                resetPuzzle();
+                renderPreview();
+            }
+
+            // Change grid size
+            function changeSize(size) {
+                gridSize = size;
+                puzzleGrid.setAttribute('data-size', size);
+                
+                // Update active class
+                difficultyBtns.forEach(btn => {
+                    const btnSize = parseInt(btn.dataset.size);
+                    btn.classList.toggle('active', btnSize === size);
+                });
+                
+                initTiles();
+                renderGrid();
+                renderPreview();
+            }
+
+            // Attach click events to tiles
+            function attachEvents() {
+                document.querySelectorAll('.puzzle-tile').forEach(tile => {
+                    tile.addEventListener('click', (e) => {
+                        const index = parseInt(tile.dataset.index);
+                        moveTile(index);
+                    });
+                });
+            }
+
+            // Event listeners
+            puzzleSelect.addEventListener('change', (e) => {
+                changeImage(e.target.value);
+            });
+
+            difficultyBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    changeSize(parseInt(btn.dataset.size));
+                });
+            });
+
+            shuffleBtn.addEventListener('click', shufflePuzzle);
+            resetBtn.addEventListener('click', resetPuzzle);
+
+            // Initialize
+            initTiles();
+            renderPreview();
+            renderGrid();
+        })();
+    </script>
+</body>
+</html>
